@@ -1,0 +1,2037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>H.Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,700&family=Geist+Mono:wght@400&family=Playfair+Display:ital,wght@1,400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── Hero ── */
+    /*
+      Background image lives on the hero element itself so that
+      mix-blend-mode on children blends straight through to it.
+      No z-index on any non-absolute child — z-index creates an
+      isolated stacking context that breaks the blend.
+    */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 847px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      /* 240px gap matches Figma — pushes text down so the neck
+         of the person aligns with the Harvey / Specter text gap */
+      gap: 240px;
+      padding: 0 32px;
+    }
+
+    /*
+      Absolutely positioned background photo.
+      left/right: -34.79% bleeds the image 34.79% beyond each side (169.58% total width).
+      top + translateY(-50%) centres the image vertically at calc(50% + 88.84px).
+      No z-index anywhere → no stacking-context isolation → mix-blend-mode works.
+    */
+    .hero-img-wrap {
+      position: absolute;
+      left: -34.79%;
+      right: -34.79%;
+      top: calc(50% + 88.84px);
+      transform: translateY(-50%);
+      aspect-ratio: 2291 / 1346;
+      overflow: hidden;
+    }
+
+    .hero-img-wrap picture {
+      display: block;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      object-fit: cover;
+      object-position: bottom;
+      pointer-events: none;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      left: 0;
+      top: 498px;
+      width: 100%;
+      height: 349px;
+      backdrop-filter: blur(10px);
+      background: rgba(217, 217, 217, 0.01);
+      pointer-events: none;
+      /* Fade in at top edge, stay opaque through middle, fade out at bottom */
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
+    }
+
+    /* ── Navbar ── */
+    .nav {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px 0;
+    }
+
+    .nav-logo {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #000;
+      text-transform: capitalize;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 56px;
+      align-items: center;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #000;
+      text-decoration: none;
+      text-transform: capitalize;
+      transition: opacity 0.2s;
+    }
+
+    .nav-links a:hover { opacity: 0.6; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      padding: 12px 16px;
+      border-radius: 24px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: #333; }
+
+    .nav-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .nav-hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #000;
+      border-radius: 2px;
+    }
+
+    /* ── Hero content ── */
+    .hero-content {
+      position: relative;
+      /* no z-index — would isolate children from the background blend */
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+      padding-bottom: 15px;
+    }
+
+    .hero-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      font-weight: 400;
+      color: #fff;
+      text-transform: uppercase;
+      mix-blend-mode: overlay;
+      padding: 0 18px;
+      line-height: 1.1;
+      margin-bottom: -15px;
+    }
+
+    .hero-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 198px;
+      font-weight: 500;
+      color: #fff;
+      mix-blend-mode: overlay;
+      letter-spacing: -0.07em;
+      line-height: 1.1;
+      text-align: center;
+      width: 100%;
+      text-transform: capitalize;
+      margin-bottom: -15px;
+    }
+
+    .hero-bottom {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .hero-desc-block {
+      display: flex;
+      flex-direction: column;
+      gap: 17px;
+      align-items: flex-start;
+      width: 294px;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      font-weight: 700;
+      font-style: italic;
+      color: #1f1f1f;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .hero-desc em {
+      font-weight: 400;
+      font-style: italic;
+    }
+
+    /* ── Mobile menu ── */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      z-index: 100;
+      flex-direction: column;
+      padding: 24px 16px;
+    }
+
+    .mobile-menu.open { display: flex; }
+
+    .mobile-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 48px;
+    }
+
+    .mobile-menu-logo {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #000;
+      text-decoration: none;
+    }
+
+    .mobile-menu-close {
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0;
+      position: relative;
+    }
+
+    .mobile-menu-close span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #000;
+      border-radius: 2px;
+      position: absolute;
+      left: 0;
+    }
+
+    .mobile-menu-close span:first-child { transform: rotate(45deg); }
+    .mobile-menu-close span:last-child  { transform: rotate(-45deg); }
+
+    .mobile-menu-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex: 1;
+    }
+
+    .mobile-menu-links li {
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    .mobile-menu-links a {
+      display: block;
+      padding: 20px 0;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: #000;
+      text-decoration: none;
+      text-transform: capitalize;
+    }
+
+    .mobile-menu-footer {
+      padding-top: 32px;
+    }
+
+    /* ── Mobile ── */
+    @media (max-width: 768px) {
+      .hero {
+        height: 100vh;
+        height: 100svh;
+        min-height: 600px;
+        gap: 0;
+        padding: 0 16px 24px;
+        background: transparent;
+        justify-content: space-between;
+      }
+
+      /* Mobile image: bleeds right only (left: 0, right: -39.47%) */
+      .hero-img-wrap {
+        left: 0;
+        right: -39.47%;
+        top: 50%;
+        transform: translateY(-50%);
+        aspect-ratio: unset;
+        height: 847px;
+      }
+
+      .hero-img {
+        object-position: center;
+      }
+
+      /* Overlay pinned to bottom on mobile */
+      .hero-overlay {
+        top: auto;
+        bottom: 0;
+        width: 100%;
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+        mask-image: linear-gradient(to bottom, transparent 0%, black 18%, black 100%);
+      }
+
+      .nav-links,
+      .nav-btn { display: none; }
+
+      .nav-hamburger { display: flex; }
+
+      /* Content block: fixed 341px, space-between, centered */
+      .hero-content {
+        flex: none;
+        height: 341px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0;
+      }
+
+      .hero-top {
+        align-items: center;
+        padding-bottom: 0;
+        gap: 0;
+        width: 100%;
+      }
+
+      .hero-label {
+        mix-blend-mode: overlay;
+        color: #fff;
+        padding: 0 18px;
+        margin-bottom: 0;
+        text-align: center;
+        width: 100%;
+      }
+
+      .hero-name {
+        font-size: 96px;
+        line-height: 0.8;
+        letter-spacing: -0.07em;
+        text-align: center;
+        mix-blend-mode: overlay;
+        color: #fff;
+        margin-bottom: 0;
+        white-space: pre-wrap;
+      }
+
+      /* Desc block: fixed 293px, left-aligned */
+      .hero-bottom {
+        justify-content: flex-start;
+        width: 293px;
+      }
+
+      .hero-desc-block {
+        width: 100%;
+        max-width: none;
+      }
+
+      .hero-desc {
+        color: #1f1f1f;
+        text-transform: uppercase;
+        font-weight: 700;
+        font-style: italic;
+        font-size: 14px;
+        line-height: 1.1;
+      }
+    }
+    /* ── About section ── */
+    .about {
+      width: 100%;
+      padding: 80px 32px;
+      background: #fff;
+    }
+
+    .about-inner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .about-section-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #1f1f1f;
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* 002 label shown only on mobile (at top) */
+    .about-num-mobile { display: none; }
+
+    .about-right {
+      display: flex;
+      align-items: flex-end;
+      gap: 32px;
+      width: 983px;
+      flex-shrink: 0;
+    }
+
+    .about-text-block { flex: 1; min-width: 0; }
+
+    /* Corner bracket decoration */
+    .about-brackets {
+      position: relative;
+      padding: 12px 36px;
+    }
+
+    .corner {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      border-color: #1f1f1f;
+      border-style: solid;
+    }
+    .corner-tl { top: 0; left: 0;  border-width: 1px 0 0 1px; }
+    .corner-tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+    .corner-bl { bottom: 0; left: 0;  border-width: 0 0 1px 1px; }
+    .corner-br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+
+    .about-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1f1f1f;
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+    }
+
+    .about-image-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .about-num {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #1f1f1f;
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .about-img-wrap {
+      width: 436px;
+      height: 614px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .about-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .about { padding: 48px 16px; }
+
+      .about-inner {
+        flex-direction: column;
+        gap: 20px;
+        justify-content: flex-start;
+      }
+
+      .about-num-mobile { display: block; }
+      .about-num-desktop { display: none; }
+
+      .about-right {
+        flex-direction: column;
+        width: 100%;
+        align-items: flex-start;
+        gap: 20px;
+      }
+
+      .about-text-block { width: 100%; }
+
+      .about-brackets { padding: 12px; }
+
+      .about-image-block {
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .about-img-wrap {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 422 / 594;
+      }
+    }
+
+    /* ── Banner (full-bleed photo) ── */
+    .banner {
+      width: 100%;
+      height: 600px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .banner { height: 420px; }
+      .banner img { object-position: 65% center; }
+    }
+
+    /* ── Services section ── */
+    .services {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      width: 100%;
+      padding: 80px 32px;
+      background: #000;
+    }
+
+    .services-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .services-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .services-header-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 96px;
+      font-weight: 300;
+      color: #fff;
+      letter-spacing: -0.08em;
+      line-height: normal;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .services-list {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+      width: 100%;
+    }
+
+    .service-item {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .service-number-row {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .service-num {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #fff;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .service-rule {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+      width: 100%;
+      margin: 0;
+    }
+
+    .service-content {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .service-name {
+      font-family: 'Inter', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      font-style: italic;
+      color: #fff;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .service-right {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+
+    .service-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: #fff;
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+      width: 393px;
+    }
+
+    .service-img-wrap {
+      width: 151px;
+      height: 151px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .service-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .services {
+        gap: 32px;
+        padding: 48px 16px;
+      }
+
+      .services-header-text {
+        font-size: 32px;
+        letter-spacing: -0.08em;
+      }
+
+      .service-content {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .service-right {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        gap: 16px;
+        width: 100%;
+      }
+
+      .service-desc { width: 100%; }
+    }
+
+    /* ── Intro section ── */
+    .intro {
+      width: 100%;
+      padding: 120px 32px;
+      background: #fff;
+    }
+
+    .intro-header {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .intro-small {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1f1f1f;
+      text-transform: uppercase;
+      line-height: 1.1;
+      letter-spacing: 0;
+      white-space: nowrap;
+    }
+
+    .intro-rule {
+      width: 100%;
+      border: none;
+      border-top: 1px solid #1f1f1f;
+      margin: 0;
+    }
+
+    .intro-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .intro-row {
+      display: flex;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    .intro-big {
+      font-family: 'Inter', sans-serif;
+      font-size: 96px;
+      font-weight: 300;
+      color: #000;
+      letter-spacing: -0.08em;
+      line-height: 0.84;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .intro-amp {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: inherit;
+      line-height: inherit;
+      letter-spacing: 0;
+    }
+
+    /* Row 1: big text left, 001 label right */
+    .intro-row--1 { gap: 12px; align-items: flex-start; }
+    .intro-row--1 .intro-big  { order: 1; }
+    .intro-row--1 .intro-num  { order: 2; }
+
+    /* Staggered indents */
+    .intro-row--2 { padding-left: 214px; }
+    .intro-row--3 { padding-left: 610px; }
+    .intro-row--5 { padding-left: 606px; }
+
+    /* [ creative freelancer ] floats to fixed position on desktop */
+    .intro-freelancer {
+      position: absolute;
+      left: 1079px;
+      top: 26px;
+    }
+
+    @media (max-width: 768px) {
+      .intro {
+        padding: 48px 16px;
+      }
+
+      .intro-body {
+        align-items: center;
+      }
+
+      .intro-row {
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding-left: 0 !important;
+      }
+
+      /* 001 moves above the first line */
+      .intro-row--1 .intro-num  { order: 0; }
+      .intro-row--1 .intro-big  { order: 1; }
+
+      .intro-big {
+        font-size: 32px;
+        letter-spacing: -0.08em;
+        text-align: center;
+        white-space: normal;
+      }
+
+      /* [ creative freelancer ] drops below last line */
+      .intro-freelancer {
+        position: static;
+        text-align: center;
+      }
+    }
+
+    /* ── Portfolio / Selected Work section ── */
+    .portfolio {
+      width: 100%;
+      padding: 80px 32px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 61px;
+    }
+
+    .portfolio-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .portfolio-header-left {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .portfolio-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 96px;
+      font-weight: 300;
+      color: #000;
+      letter-spacing: -0.08em;
+      line-height: 0.86;
+      text-transform: uppercase;
+    }
+
+    .portfolio-header-num {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #1f1f1f;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    .portfolio-label-wrap {
+      width: 15px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .portfolio-label {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #1f1f1f;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .portfolio-grid {
+      display: flex;
+      gap: 24px;
+      align-items: flex-end;
+      width: 100%;
+    }
+
+    .portfolio-col--left {
+      flex: 1 0 0;
+      min-width: 0;
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .portfolio-col--right {
+      flex: 1 0 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 117px;
+      padding-top: 240px;
+    }
+
+    .project-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .project-photo {
+      position: relative;
+      width: 100%;
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    .project-photo--744 { height: 744px; }
+    .project-photo--699 { height: 699px; }
+
+    .project-tags {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+    }
+
+    .project-tag {
+      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 24px;
+      padding: 4px 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #111;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+    }
+
+    .project-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .project-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 36px;
+      font-weight: 900;
+      color: #000;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .project-arrow {
+      width: 32px;
+      height: 32px;
+      transform: rotate(-90deg);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .portfolio-cta {
+      position: relative;
+      padding: 12px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .portfolio-cta--desktop { width: 465px; }
+    .portfolio-cta--mobile  { display: none; }
+
+    .portfolio-cta-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-style: italic;
+      color: #1f1f1f;
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+    }
+
+    @media (max-width: 768px) {
+      .portfolio {
+        padding: 48px 16px;
+        gap: 32px;
+      }
+
+      .portfolio-header {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .portfolio-header-left {
+        justify-content: space-between;
+        width: 100%;
+      }
+
+      .portfolio-title {
+        font-size: 32px;
+        letter-spacing: -0.08em;
+      }
+
+      .portfolio-label-wrap {
+        width: auto;
+        height: auto;
+        justify-content: flex-start;
+        order: -1;
+      }
+
+      .portfolio-label { transform: none; }
+
+      .portfolio-grid {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 24px;
+      }
+
+      .portfolio-col--left {
+        justify-content: flex-start;
+        gap: 24px;
+      }
+
+      .portfolio-col--right {
+        padding-top: 0;
+        gap: 24px;
+      }
+
+      .project-photo--744,
+      .project-photo--699 { height: 390px; }
+
+      .project-title { font-size: 24px; }
+
+      .portfolio-cta--desktop { display: none; }
+      .portfolio-cta--mobile  { display: flex; width: 100%; }
+    }
+
+    /* ── Testimonials section ── */
+    .testimonials {
+      position: relative;
+      width: 100%;
+      background: #fff;
+      padding: 0 32px;
+      min-height: 1150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .testimonials-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 198px;
+      font-weight: 500;
+      color: #000;
+      letter-spacing: -0.07em;
+      line-height: 1.1;
+      text-align: center;
+      text-transform: capitalize;
+      white-space: nowrap;
+      position: relative;
+      z-index: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .tcard {
+      position: absolute;
+      background: #f1f1f1;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 24px;
+      width: 353px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 2;
+    }
+
+    /* Cards positioned above and below the title — not overlapping it */
+    .tcard--marko { left: 5%;  top: 40px;  transform: rotate(-6.85deg); }
+    .tcard--lukas { left: 55%; top: 110px; transform: rotate(2.9deg); }
+    .tcard--sarah { left: 18%; top: 740px; transform: rotate(2.23deg); }
+    .tcard--sofia { left: 64%; top: 730px; transform: rotate(-4.15deg); }
+
+    .tcard-logo {
+      height: 32px;
+      width: auto;
+      max-width: 160px;
+      object-fit: contain;
+      object-position: left;
+      display: block;
+    }
+
+    .tcard-quote {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: #1f1f1f;
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+    }
+
+    .tcard-author {
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      color: #000;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      .testimonials {
+        padding: 64px 16px;
+        min-height: auto;
+        flex-direction: column;
+        gap: 32px;
+        align-items: center;
+        overflow: visible;
+      }
+
+      .testimonials-title {
+        font-size: 64px;
+        line-height: 0.8;
+        letter-spacing: -0.07em;
+        white-space: normal;
+      }
+
+      .tcard {
+        position: static;
+        width: 100%;
+        max-width: 340px;
+      }
+
+      .tcard--marko { transform: none; }
+      .tcard--lukas { transform: none; }
+      .tcard--sarah { transform: none; }
+      .tcard--sofia { transform: none; }
+    }
+
+    /* ── News / Blog section ── */
+    .news {
+      width: 100%;
+      background: #f3f3f3;
+      padding: 120px 32px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .news-label-wrap {
+      width: 110px;
+      height: 706px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .news-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 64px;
+      font-weight: 300;
+      color: #000;
+      letter-spacing: -0.08em;
+      line-height: 0.86;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .news-grid {
+      display: flex;
+      align-items: flex-start;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .news-card {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      padding: 0 32px;
+    }
+
+    .news-card:first-child { padding-left: 0; }
+    .news-card:last-child  { padding-right: 0; }
+
+    .news-card:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #ddd;
+    }
+
+    .news-card--offset { padding-top: 120px; }
+
+    .news-img {
+      width: 100%;
+      height: 469px;
+      object-fit: cover;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .news-desc {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 400;
+      color: #1f1f1f;
+      line-height: 1.3;
+      letter-spacing: -0.04em;
+    }
+
+    .news-read-more {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #000;
+      text-decoration: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: #000;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+
+    .news-read-more img {
+      width: 18px;
+      height: 18px;
+      transform: rotate(-90deg);
+      display: block;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 768px) {
+      .news {
+        padding: 64px 16px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 32px;
+      }
+
+      .news-label-wrap {
+        width: auto;
+        height: auto;
+      }
+
+      .news-label {
+        transform: none;
+        font-size: 32px;
+        white-space: normal;
+        letter-spacing: -0.08em;
+        line-height: 0.86;
+      }
+
+      .news-grid {
+        flex-direction: column;
+        gap: 32px;
+        width: 100%;
+      }
+
+      .news-card {
+        padding: 0;
+        width: 100%;
+      }
+
+      .news-card::after { display: none; }
+      .news-card--offset { padding-top: 0; }
+
+      .news-img { height: 280px; }
+    }
+
+    /* ── Footer section ── */
+    .footer {
+      width: 100%;
+      background: #000;
+      padding: 48px 32px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 120px;
+    }
+
+    .footer-top {
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .footer-cta-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .footer-cta-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 298px;
+    }
+
+    .footer-cta-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 24px;
+      font-weight: 300;
+      font-style: italic;
+      color: #fff;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+
+    .footer-cta-text strong {
+      font-weight: 900;
+      font-style: normal;
+    }
+
+    .footer-btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #fff;
+      background: transparent;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      padding: 12px 16px;
+      border-radius: 24px;
+      text-decoration: none;
+      white-space: nowrap;
+      align-self: flex-start;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .footer-btn-outline:hover { background: #fff; color: #000; }
+
+    .footer-social {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: #fff;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-transform: uppercase;
+      width: 298px;
+    }
+
+    .footer-social--center { text-align: center; }
+    .footer-social--right  { text-align: right; }
+
+    .footer-rule {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.3);
+      width: 100%;
+      margin: 0;
+    }
+
+    .footer-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+
+    .footer-brand-wrap {
+      position: relative;
+      height: 219px;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .footer-brand-text {
+      font-family: 'Inter', sans-serif;
+      font-size: 290px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: -0.06em;
+      line-height: 0.8;
+      text-transform: capitalize;
+      white-space: nowrap;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .footer-coded-wrap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .footer-coded {
+      font-family: 'Geist Mono', monospace;
+      font-size: 14px;
+      color: #fff;
+      line-height: 1.1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      transform: rotate(-90deg);
+      display: block;
+    }
+
+    .footer-legal {
+      display: flex;
+      gap: 34px;
+      align-items: center;
+      padding-bottom: 32px;
+      flex-shrink: 0;
+    }
+
+    .footer-legal a {
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      text-decoration: underline;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 768px) {
+      .footer {
+        padding: 48px 16px 0;
+        gap: 48px;
+      }
+
+      .footer-cta-row {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .footer-social {
+        text-align: left;
+        width: auto;
+      }
+
+      .footer-social--center,
+      .footer-social--right { text-align: left; }
+
+      .footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+
+      .footer-coded-wrap {
+        position: static;
+        width: auto;
+        height: auto;
+        justify-content: flex-start;
+      }
+
+      .footer-coded {
+        transform: none;
+        font-size: 10px;
+      }
+
+      .footer-brand-wrap {
+        height: auto;
+        overflow: visible;
+        width: 100%;
+      }
+
+      .footer-brand-text {
+        position: static;
+        font-size: clamp(56px, 22vw, 91px);
+        letter-spacing: -0.06em;
+      }
+
+      .footer-legal {
+        padding-bottom: 24px;
+        order: -1;
+      }
+
+      .footer-bottom { padding-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="hero">
+    <!-- Background photo — desktop bleeds 34.79% each side; mobile bleeds right only -->
+    <!-- Background photo — desktop bleeds 34.79% each side; mobile bleeds right only -->
+    <div class="hero-img-wrap">
+      <img class="hero-img"
+           src="https://www.figma.com/api/mcp/asset/24a20cf7-4de7-489e-aedf-555af89803ab"
+           alt="" />
+    </div>
+
+    <!-- Frosted-glass blur with gradient fade (no hard cut) -->
+    <div class="hero-overlay"></div>
+
+    <!-- Navbar -->
+    <nav class="nav">
+      <a href="#" class="nav-logo">H.Studio</a>
+
+      <ul class="nav-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Services</a></li>
+        <li><a href="#">Projects</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+
+      <a href="#" class="btn nav-btn">Let's talk</a>
+
+      <button class="nav-hamburger" aria-label="Open menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+
+    <!-- Hero content -->
+    <div class="hero-content">
+      <div class="hero-top">
+        <p class="hero-label">[ Hello i'm ]</p>
+        <h1 class="hero-name">Harvey&nbsp;&nbsp;&nbsp;Specter</h1>
+      </div>
+
+      <div class="hero-bottom">
+        <div class="hero-desc-block">
+          <p class="hero-desc">
+            H.Studio is a <em>full-service</em> creative studio creating
+            beautiful digital experiences and products. We are an
+            <em>award winning</em> design and art group specializing in
+            branding, web design and engineering.
+          </p>
+          <a href="#" class="btn">Let's talk</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Intro section -->
+  <section class="intro">
+    <div class="intro-header">
+      <p class="intro-small">[ 8+ years in industry ]</p>
+      <hr class="intro-rule" />
+    </div>
+
+    <div class="intro-body">
+      <!-- Line 1 + 001 -->
+      <div class="intro-row intro-row--1">
+        <span class="intro-small intro-num">001</span>
+        <p class="intro-big">A creative director&nbsp;&nbsp;&nbsp;/</p>
+      </div>
+
+      <!-- Line 2 -->
+      <div class="intro-row intro-row--2">
+        <p class="intro-big">Photographer</p>
+      </div>
+
+      <!-- Line 3 -->
+      <div class="intro-row intro-row--3">
+        <p class="intro-big">Born <em class="intro-amp">&amp;</em> raised</p>
+      </div>
+
+      <!-- Line 4 -->
+      <div class="intro-row intro-row--4">
+        <p class="intro-big">on the south side</p>
+      </div>
+
+      <!-- Line 5 + [ creative freelancer ] -->
+      <div class="intro-row intro-row--5">
+        <p class="intro-big">of chicago.</p>
+        <span class="intro-small intro-freelancer">[ creative freelancer ]</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- About section -->
+  <section class="about">
+    <div class="about-inner">
+      <!-- Mobile-only 002 label (sits above [ About ] on mobile) -->
+      <p class="about-num about-num-mobile">002</p>
+      <p class="about-section-label">[ About ]</p>
+
+      <div class="about-right">
+        <!-- Bracketed text block -->
+        <div class="about-text-block">
+          <div class="about-brackets">
+            <span class="corner corner-tl"></span>
+            <span class="corner corner-tr"></span>
+            <span class="corner corner-bl"></span>
+            <span class="corner corner-br"></span>
+            <p class="about-text">
+              Placeholder paragraph one. This is where you introduce yourself — your background, your passion for your craft, and what drives you creatively. Two to three sentences work best here. Placeholder paragraph two. Here you can describe your technical approach, how you collaborate with clients, or what sets your work apart from others in your field.
+            </p>
+          </div>
+        </div>
+
+        <!-- 002 label + portrait image -->
+        <div class="about-image-block">
+          <p class="about-num about-num-desktop">002</p>
+          <div class="about-img-wrap">
+            <img class="about-img"
+              src="https://www.figma.com/api/mcp/asset/0983a2b6-2420-4375-918c-6c97a362b49f"
+              alt="About portrait" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-bleed photographer banner -->
+  <section class="banner">
+    <img
+      src="https://www.figma.com/api/mcp/asset/1caeb541-6b79-40df-906c-6fac783d1132"
+      alt="Photographer with camera" />
+  </section>
+
+  <!-- Services section -->
+  <section class="services">
+    <p class="services-label">[ services ]</p>
+
+    <div class="services-header">
+      <span class="services-header-text">[4]</span>
+      <span class="services-header-text">Deliverables</span>
+    </div>
+
+    <div class="services-list">
+
+      <!-- Service 1 -->
+      <div class="service-item">
+        <div class="service-number-row">
+          <span class="service-num">[ 1 ]</span>
+          <hr class="service-rule" />
+        </div>
+        <div class="service-content">
+          <p class="service-name">Brand Discovery</p>
+          <div class="service-right">
+            <p class="service-desc">Placeholder description of this service. Explain the value you provide and the outcomes clients can expect. Keep it to two or three sentences.</p>
+            <div class="service-img-wrap">
+              <img src="https://www.figma.com/api/mcp/asset/5f5e8dff-5ee6-4e77-a43b-330daebdb7ff" alt="Brand Discovery" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 2 -->
+      <div class="service-item">
+        <div class="service-number-row">
+          <span class="service-num">[ 2 ]</span>
+          <hr class="service-rule" />
+        </div>
+        <div class="service-content">
+          <p class="service-name">Web Design &amp; Dev</p>
+          <div class="service-right">
+            <p class="service-desc">Placeholder description of this service. Explain the value you provide and the outcomes clients can expect. Keep it to two or three sentences.</p>
+            <div class="service-img-wrap">
+              <img src="https://www.figma.com/api/mcp/asset/3119d90d-c64f-4c51-af25-fd34cc0d05c0" alt="Web Design & Dev" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 3 -->
+      <div class="service-item">
+        <div class="service-number-row">
+          <span class="service-num">[ 3 ]</span>
+          <hr class="service-rule" />
+        </div>
+        <div class="service-content">
+          <p class="service-name">Marketing</p>
+          <div class="service-right">
+            <p class="service-desc">Placeholder description of this service. Explain the value you provide and the outcomes clients can expect. Keep it to two or three sentences.</p>
+            <div class="service-img-wrap">
+              <img src="https://www.figma.com/api/mcp/asset/eb8d06cc-2869-44f6-babc-93f39e3cdb92" alt="Marketing" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Service 4 -->
+      <div class="service-item">
+        <div class="service-number-row">
+          <span class="service-num">[ 4 ]</span>
+          <hr class="service-rule" />
+        </div>
+        <div class="service-content">
+          <p class="service-name">Photography</p>
+          <div class="service-right">
+            <p class="service-desc">Placeholder description of this service. Explain the value you provide and the outcomes clients can expect. Keep it to two or three sentences.</p>
+            <div class="service-img-wrap">
+              <img src="https://www.figma.com/api/mcp/asset/73b055f0-6309-4cf0-a1a2-0ef0207df7c2" alt="Photography" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Portfolio / Selected Work section -->
+  <section class="portfolio">
+
+    <!-- Header -->
+    <div class="portfolio-header">
+      <div class="portfolio-header-left">
+        <h2 class="portfolio-title">Selected<br>Work</h2>
+        <span class="portfolio-header-num">004</span>
+      </div>
+      <div class="portfolio-label-wrap">
+        <span class="portfolio-label">[ portfolio ]</span>
+      </div>
+    </div>
+
+    <!-- Two-column masonry grid -->
+    <div class="portfolio-grid">
+
+      <!-- Left column: Surfers → Cyberpunk → CTA -->
+      <div class="portfolio-col portfolio-col--left">
+
+        <!-- Surfers Paradise -->
+        <div class="project-block">
+          <div class="project-photo project-photo--744"
+               style="background-image:url('https://www.figma.com/api/mcp/asset/ee2372fe-2a02-4b16-951a-f1c78e992c49')">
+            <div class="project-tags">
+              <span class="project-tag">Social Media</span>
+              <span class="project-tag">Photography</span>
+            </div>
+          </div>
+          <div class="project-meta">
+            <p class="project-title">Surfers Paradise</p>
+            <img class="project-arrow"
+                 src="https://www.figma.com/api/mcp/asset/6d735647-1445-431e-8764-1345ee81d1b7"
+                 alt="" />
+          </div>
+        </div>
+
+        <!-- Cyberpunk Caffe -->
+        <div class="project-block">
+          <div class="project-photo project-photo--699"
+               style="background-image:url('https://www.figma.com/api/mcp/asset/34de93ff-2371-4868-b636-d7c5063cd39e')">
+            <div class="project-tags">
+              <span class="project-tag">Social Media</span>
+              <span class="project-tag">Photography</span>
+            </div>
+          </div>
+          <div class="project-meta">
+            <p class="project-title">Cyberpunk Caffe</p>
+            <img class="project-arrow"
+                 src="https://www.figma.com/api/mcp/asset/6d735647-1445-431e-8764-1345ee81d1b7"
+                 alt="" />
+          </div>
+        </div>
+
+        <!-- CTA block (desktop only — hidden on mobile) -->
+        <div class="portfolio-cta portfolio-cta--desktop">
+          <span class="corner corner-tl"></span>
+          <span class="corner corner-tr"></span>
+          <span class="corner corner-bl"></span>
+          <span class="corner corner-br"></span>
+          <p class="portfolio-cta-text">Discover how my creativity transforms ideas into impactful digital experiences — schedule a call with me to get started.</p>
+          <a href="#" class="btn">Let's talk</a>
+        </div>
+
+      </div>
+
+      <!-- Right column: Agency → Minimal Playground (offset 240px from top) -->
+      <div class="portfolio-col portfolio-col--right">
+
+        <!-- Agency 976 -->
+        <div class="project-block">
+          <div class="project-photo project-photo--699"
+               style="background-image:url('https://www.figma.com/api/mcp/asset/420c4bbc-e063-4983-9d66-cd11f805b438')">
+            <div class="project-tags">
+              <span class="project-tag">Social Media</span>
+              <span class="project-tag">Photography</span>
+            </div>
+          </div>
+          <div class="project-meta">
+            <p class="project-title">Agency 976</p>
+            <img class="project-arrow"
+                 src="https://www.figma.com/api/mcp/asset/6d735647-1445-431e-8764-1345ee81d1b7"
+                 alt="" />
+          </div>
+        </div>
+
+        <!-- Minimal Playground -->
+        <div class="project-block">
+          <div class="project-photo project-photo--744"
+               style="background-image:url('https://www.figma.com/api/mcp/asset/5e6edb17-b3a2-4418-8db6-c18b107c8960')">
+            <div class="project-tags">
+              <span class="project-tag">Social Media</span>
+              <span class="project-tag">Photography</span>
+            </div>
+          </div>
+          <div class="project-meta">
+            <p class="project-title">Minimal Playground</p>
+            <img class="project-arrow"
+                 src="https://www.figma.com/api/mcp/asset/6d735647-1445-431e-8764-1345ee81d1b7"
+                 alt="" />
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- CTA block (mobile only — hidden on desktop) -->
+    <div class="portfolio-cta portfolio-cta--mobile">
+      <span class="corner corner-tl"></span>
+      <span class="corner corner-tr"></span>
+      <span class="corner corner-bl"></span>
+      <span class="corner corner-br"></span>
+      <p class="portfolio-cta-text">Discover how my creativity transforms ideas into impactful digital experiences — schedule a call with me to get started.</p>
+      <a href="#" class="btn">Let's talk</a>
+    </div>
+
+  </section>
+
+  <!-- Testimonials section -->
+  <section class="testimonials">
+    <h2 class="testimonials-title">Testimonials</h2>
+
+    <!-- Marko Stojković (top-left, rotated -6.85°) -->
+    <div class="tcard tcard--marko">
+      <img class="tcard-logo"
+           src="https://www.figma.com/api/mcp/asset/64e35846-fd83-43cf-aee8-06b6e64228f9"
+           alt="Logoipsum" />
+      <p class="tcard-quote">A brilliant creative partner who transformed our vision into a unique, high-impact brand identity. Their ability to craft everything from custom mascots to polished logos is truly impressive.</p>
+      <p class="tcard-author">Marko Stojković</p>
+    </div>
+
+    <!-- Lukas Weber (top-right, rotated 2.9°) -->
+    <div class="tcard tcard--lukas">
+      <img class="tcard-logo"
+           src="https://www.figma.com/api/mcp/asset/cd8f5bdf-affd-421f-96cf-307e08501517"
+           alt="Logoipsum" />
+      <p class="tcard-quote">Professional, precise, and incredibly fast at handling complex product visualizations and templates.</p>
+      <p class="tcard-author">Lukas Weber</p>
+    </div>
+
+    <!-- Sarah Jenkins (bottom-left, rotated 2.23°) -->
+    <div class="tcard tcard--sarah">
+      <img class="tcard-logo"
+           src="https://www.figma.com/api/mcp/asset/c1bf1fb6-d455-4e13-9851-16965e445b4e"
+           alt="Logoipsum" />
+      <p class="tcard-quote">A strategic partner who balances stunning aesthetics with high-performance UX for complex platforms. They don't just make things look good; they solve business problems through visual clarity.</p>
+      <p class="tcard-author">Sarah Jenkins</p>
+    </div>
+
+    <!-- Sofia Martínez (bottom-right, rotated -4.15°) -->
+    <div class="tcard tcard--sofia">
+      <img class="tcard-logo"
+           src="https://www.figma.com/api/mcp/asset/58e69cf7-cab1-4ae2-a04a-f2dc17b388e5"
+           alt="Logoipsum" />
+      <p class="tcard-quote">An incredibly versatile designer who delivers consistent quality across a wide range of styles and formats.</p>
+      <p class="tcard-author">Sofia Martínez</p>
+    </div>
+  </section>
+
+  <!-- News / Blog section -->
+  <section class="news">
+
+    <!-- Rotated sidebar title -->
+    <div class="news-label-wrap">
+      <span class="news-label">Keep up with my latest<br>news &amp; achievements</span>
+    </div>
+
+    <!-- Three article cards -->
+    <div class="news-grid">
+
+      <!-- Article 1 -->
+      <article class="news-card">
+        <img class="news-img"
+             src="https://www.figma.com/api/mcp/asset/c890229d-7482-4bea-a927-4471d8ed0632"
+             alt="News article 1" />
+        <p class="news-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <a href="#" class="news-read-more">
+          Read more
+          <img src="https://www.figma.com/api/mcp/asset/f7e03a25-a370-47fc-9833-7ced98790b3f" alt="" />
+        </a>
+      </article>
+
+      <!-- Article 2 (offset 120px from top) -->
+      <article class="news-card news-card--offset">
+        <img class="news-img"
+             src="https://www.figma.com/api/mcp/asset/94413f3c-5621-45a9-ac05-bf110847ebeb"
+             alt="News article 2" />
+        <p class="news-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <a href="#" class="news-read-more">
+          Read more
+          <img src="https://www.figma.com/api/mcp/asset/f7e03a25-a370-47fc-9833-7ced98790b3f" alt="" />
+        </a>
+      </article>
+
+      <!-- Article 3 -->
+      <article class="news-card">
+        <img class="news-img"
+             src="https://www.figma.com/api/mcp/asset/270e0caa-cc39-400d-901d-b50d51d6785b"
+             alt="News article 3" />
+        <p class="news-desc">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <a href="#" class="news-read-more">
+          Read more
+          <img src="https://www.figma.com/api/mcp/asset/f7e03a25-a370-47fc-9833-7ced98790b3f" alt="" />
+        </a>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+
+    <div class="footer-top">
+      <!-- CTA row: left block | social center | social right -->
+      <div class="footer-cta-row">
+        <div class="footer-cta-block">
+          <p class="footer-cta-text">Have a <strong>project</strong> in mind?</p>
+          <a href="#" class="footer-btn-outline">Let's talk</a>
+        </div>
+        <p class="footer-social footer-social--center">Facebook<br>Instagram</p>
+        <p class="footer-social footer-social--right">X.com<br>Linkedin</p>
+      </div>
+      <hr class="footer-rule" />
+    </div>
+
+    <!-- Bottom: giant H.Studio + legal links -->
+    <div class="footer-bottom">
+      <div class="footer-brand-wrap">
+        <div class="footer-coded-wrap">
+          <span class="footer-coded">[ Coded By Claude ]</span>
+        </div>
+        <p class="footer-brand-text">H.Studio</p>
+      </div>
+      <div class="footer-legal">
+        <a href="#">Licences</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+    </div>
+
+  </footer>
+
+  <!-- Mobile menu overlay -->
+  <div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Navigation">
+    <div class="mobile-menu-header">
+      <a href="#" class="mobile-menu-logo">H.Studio</a>
+      <button class="mobile-menu-close" id="menuClose" aria-label="Close menu">
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+    <ul class="mobile-menu-links">
+      <li><a href="#" onclick="closeMenu()">About</a></li>
+      <li><a href="#" onclick="closeMenu()">Services</a></li>
+      <li><a href="#" onclick="closeMenu()">Projects</a></li>
+      <li><a href="#" onclick="closeMenu()">News</a></li>
+      <li><a href="#" onclick="closeMenu()">Contact</a></li>
+    </ul>
+    <div class="mobile-menu-footer">
+      <a href="#" class="btn" style="width:100%;justify-content:center;">Let's talk</a>
+    </div>
+  </div>
+
+  <script>
+    const menu      = document.getElementById('mobileMenu');
+    const openBtn   = document.querySelector('.nav-hamburger');
+    const closeBtn  = document.getElementById('menuClose');
+
+    function openMenu() {
+      menu.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      openBtn.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeMenu() {
+      menu.classList.remove('open');
+      document.body.style.overflow = '';
+      openBtn.setAttribute('aria-expanded', 'false');
+    }
+
+    openBtn.addEventListener('click', openMenu);
+    closeBtn.addEventListener('click', closeMenu);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  </script>
+</body>
+</html>
